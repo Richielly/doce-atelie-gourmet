@@ -17,7 +17,7 @@
  async function freshStock(){try{await window.DoceKitSync?.refreshStock();}catch{/* Offline: decides on this device's balance; the server still keeps sales. */}}
  function operate(action,done){try{action();save();closeForm();render();notify(done);}catch(e){fail(e);}}
  function economicsHtml(e){
-  const parts=[['Custo do kit',money(e.total)],['Preço de venda',money(e.price)],['Lucro por kit',money(e.profit)],['Margem',percent(e.margin)]];
+  const parts=[['Custo do kit',money(e.total)],['Preço de venda',money(e.price)],['Resultado por kit antes das despesas',e.configured===false?'Não calculado':money(e.profit)],['Margem bruta estimada',e.configured===false?'Não calculada':percent(e.margin)]];
   return `<div class="kit-numbers">${parts.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>${e.loose>0?`<p class="muted tiny">Vendendo os produtos separados daria ${money(e.loose)}${e.saving>0?` · o cliente economiza ${percent(e.saving)}`:''}.</p>`:''}`;
  }
  function capacityHtml(c){
@@ -153,6 +153,6 @@
   }catch(e){fail(e);}
  };
  // A kit's cost comes from its ficha, and it is never the product of a recipe.
- const priorEditProduct=editProduct;editProduct=function(id){priorEditProduct(id);if(db.kits?.some(k=>k.product===id)){const input=document.querySelector('#productPriceForm [name="cost"]');if(input){input.readOnly=true;const note=document.createElement('small');note.className='muted';note.textContent='Calculado pela ficha do kit e pela despensa. Edite em Kits.';input.after(note);}}};
+ 
  const priorEditRecipe=editRecipe;editRecipe=function(id){priorEditRecipe(id);for(const option of document.querySelectorAll('#recipe-form [name="product"] option'))if(product(Number(option.value))?.isKit)option.remove();};
 })();

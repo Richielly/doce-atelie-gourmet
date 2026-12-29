@@ -1,5 +1,19 @@
 # Desenvolvimento do app
 
+- Primeiro acesso: cadastrar/entrar na conta Beelieve com e-mail e senha e confirmar
+  o e-mail, também usado para recuperação. Identidade por instalação do servidor;
+  vínculos e dados por loja/papel. Históricos antigos exigem prova e confirmação,
+  nunca coincidência de e-mail. Rascunhos/vitrine/carrinhos separam pessoas. Master
+  continua separado. Acesso profissional por convite inicial, reutilizável depois
+  pela conta Beelieve. Métodos antigos abaixo permanecem para migração comprovada.
+
+- Desde 2.29.0, o acesso preferencial usa usuário e senha por loja/papel com sessão
+  renovável. Não persistir senha ou códigos de recuperação. Código público da loja
+  é identificação, convite secreto do Master é cadastro/recuperação do responsável.
+  Ativação por aparelho permanece apenas na transição. Token inválido oferece login
+  e recuperação, sem substituir a identidade silenciosamente. Renovação não repete
+  POST/PUT/DELETE de negócio nem envia rascunhos ou pendências.
+
 - Este repositório é o produto mobile, com cliente e administração. O servidor/API
   é outro produto e tem versão independente. Não vincule versões de APK às do backend.
 - `release.json` define versionName e versionCode para build local e GitHub Actions.
@@ -45,3 +59,29 @@
 - Kits: produção de preparo fica reservada fora do saldo de venda e nunca altera a produção comum. Ficha do kit é configuração; montar, reservar e preparar são operação, com confirmação e envio na hora.
 
 - Central de notificações: somente cinco prévias recentes; contador representa todas as não lidas. Tocar abre o detalhe completo e lê só aquele aviso; Ver navega apenas quando existir ação válida, preservando loja e papel. Não apagar histórico para limitar a interface.
+
+- Promoções de vitrine: destacam itens já publicados com moldura por um período, sem mudar estoque ou agenda. Preço promocional é opcional (porcentagem sobre o original ou valor direto), vale só no período e nunca reescreve o preço do cadastro; no fim o original volta, inclusive para a sobra. No salão só vale onde o salão define o preço. São operação: confirmação e envio na hora, sem reenvio automático. Nunca apagar promoções; encerradas e canceladas ficam no histórico. Item inativo é ativado no início; encerrar não desativa. Não confundir com Campanhas (ofertas com consentimento).
+
+- Estoque na compra: o saldo é de quem confirma o pedido primeiro; o carrinho não reserva. O servidor recusa o que excede e o app ajusta o carrinho ao saldo atual. Produto sem estoque vai para o fim da lista e só entra no carrinho como encomenda (orçamento com data).
+
+- Encomenda é produção nova, separada do saldo de venda: aceitar o orçamento não baixa estoque, e o que é produzido para ela não aparece na vitrine. Usar o estoque de venda numa encomenda é escolha do lojista, com confirmação e envio na hora. Cancelar devolve só o que saiu do estoque. Pedido (verde), Encomenda (roxo) e Orçamento (âmbar) têm etiqueta e cor próprias em todas as listas.
+
+- Central de mensagens: o sino mostra no máximo cinco NÃO LIDAS mais recentes e
+  repõe a prévia conforme a leitura. Mensagens mantém histórico paginado, com
+  estado Lida/Não lida, tipo com ícone e cor. Não apagar histórico para limitar a interface.
+
+- Conta do cliente: recuperação comprova passkey, código de uso único ou e-mail previamente
+  verificado; nunca une históricos por nome, telefone ou e-mail não verificado. Dados e métodos
+  ficam por loja. Mostrar códigos uma vez e permitir guardá-los antes de recarregar a tela.
+- Privacidade: compras/agendamentos não exigem consentimento de marketing. Exclusão é
+  solicitação com confirmação e revisão, sem cancelar operações ou prometer apagar registros
+  sujeitos a conservação. Marcadores e registro separado de exclusões devem impedir sua
+  reintrodução por rascunhos antigos ou restauração de backup. Não registrar segredos.
+
+- Endereços do servidor: Master mantém padrão/alternativa e chaveamento confirmado.
+  Aplicativos só aceitam novo destino após verificar a identidade assinada do servidor;
+  ID de loja não comprova migração. Preservar credenciais, perfis e rascunhos por
+  loja/papel; não fundir contas de URLs antigas nem enviar pendências ao chavear.
+  Nunca reenviar POST/PUT/DELETE automaticamente em falha de rede. Não copiar cookies
+  ou chaves privadas entre origens web. Informar o limite de aparelhos que não receberam
+  configuração antes de a URL antiga sair do ar; não prometer atualização de 100% offline.

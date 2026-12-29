@@ -1,0 +1,159 @@
+/* Shared form geometry. Color inputs, scanners, calendars and checkboxes retain their native layout. */
+:root {
+  --bf-paper:var(--bee-surface,#fff);
+  --bf-ink:var(--bee-ink,#292d29);
+  --bf-line:var(--bee-line,#e9dfc8);
+  --bf-muted:var(--bee-muted,#575d53);
+  --bf-accent:var(--store-accent,var(--bee-accent,#805b10));
+  --bf-on:var(--store-accent-ink,#fff);
+  --bf-focus:var(--store-action-text,var(--bee-focus,#805b10));
+  --bf-tint:color-mix(in srgb,var(--bf-accent) 9%,var(--bf-paper));
+  --bf-space:clamp(15px,3vw,26px);
+}
+html[data-bee-theme=dark]:not([data-store-theme]) {--bf-on:#171c18}
+:where(form,.bf-scroll,.beelieve-account-panel,.merchant-stores-dialog,.identity-card,.business-dialog,dialog>.stack,.panel.stack) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden],[type=submit],[type=button],[type=image]),textarea,select) {
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:46px;
+  font:400 1rem/1.4 "Segoe UI",system-ui,sans-serif;
+  border-radius:12px;padding:11px 12px;scroll-margin-block:12px;
+}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(.field,label,fieldset,.two,.stack) {min-inline-size:0;overflow-wrap:anywhere}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(.field,label) {line-height:1.45}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(.field small,label small) {font-size:.84rem;line-height:1.5}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(button,input,select,textarea,summary,a):focus-visible {
+  outline:3px solid var(--bf-focus);outline-offset:2px;
+}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(input[type=radio],input[type=checkbox]) {accent-color:var(--bf-accent)}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(input,select,textarea)[aria-invalid=true] {border-color:var(--bee-danger,#ae2940);box-shadow:0 0 0 1px var(--bee-danger,#ae2940)}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) textarea {resize:vertical;min-height:84px}
+:where(form,.bf-scroll,dialog>.stack,.panel.stack) :is(input,select,textarea)[readonly] {background:var(--bee-raised,#f3f4f2);border-style:dashed;color:var(--bf-ink)}
+:where(form,.bf-scroll,dialog>.stack) :is(button[type=submit],button.primary,.business-actions button) {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+:where(dialog[open],.overlay>.modal):has(form,input,textarea,select):not(#doce-loading) {
+  box-sizing:border-box;max-height:calc(100dvh - 32px);overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--bf-focus) transparent;
+  border-radius:20px;
+}
+dialog:has(form,input,select,textarea)::backdrop {background:#141b1780;backdrop-filter:blur(5px)}
+html body .overlay>.modal.bf-sheet,html body dialog.business-dialog.bf-sheet,html body dialog#salon-dialog:has(>.bf-sheet) {
+  width:min(100%,670px)!important;max-width:min(670px,calc(100vw - 24px))!important;
+  max-height:min(90vh,840px)!important;max-height:min(92dvh,880px)!important;
+  overflow:hidden!important;padding:0!important;border:1px solid var(--bf-line)!important;
+  border-radius:24px!important;clip-path:none;
+  background:var(--bf-paper)!important;color:var(--bf-ink);
+  box-shadow:0 24px 68px -20px #10161266;
+}
+html body .overlay>.modal.bf-sheet,html body dialog.business-dialog.bf-sheet[open],
+html body #salon-dialog[open]:has(>.bf-sheet),#salon-dialog-content.bf-sheet,
+html body .bf-sheet>form.bf-form {
+  display:flex;flex-direction:column;align-items:stretch;min-height:0;gap:0;margin-block:0;
+}
+html body dialog.bf-sheet[open],html body #salon-dialog[open]:has(>.bf-sheet) {margin:auto}
+#salon-dialog-content.bf-sheet,html body .bf-sheet>form.bf-form {flex:1 1 auto;overflow:hidden;padding:0;max-height:inherit}
+#salon-dialog:has(>.bf-sheet)>.btn.full {display:none}
+html body .bf-sheet .bf-head {
+  display:flex;align-items:center;gap:12px;flex:none;min-width:0;
+  padding:18px var(--bf-space);border-bottom:1px solid var(--bf-line);
+  background:linear-gradient(116deg,var(--bf-paper),var(--bf-tint));
+}
+.bf-caption{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
+html body .bf-sheet .bf-head{max-height:35dvh;overflow-y:auto;overscroll-behavior:contain}
+html body .bf-head button.bf-close{position:sticky;top:0;align-self:flex-start}
+@media(max-width:360px){html body #salon-dialog .bf-mark{display:none}}
+.bf-caption small{display:block;font:650 .85rem/1.35 system-ui;color:var(--bf-focus);margin-bottom:3px}
+html body .bf-head .bf-caption :is(h1,h2) {font:700 clamp(1.22rem,3.2vw,1.55rem)/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;color:var(--bf-ink);margin:0}
+.bf-mark {display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:15px;background:linear-gradient(135deg,var(--bf-accent),var(--store-action-edge,var(--bf-accent)));color:var(--bf-on)}
+.bf-mark svg{width:24px;height:24px}
+html body .bf-head button.bf-close {
+  display:grid;place-items:center;min-width:44px;width:44px;height:44px;margin:0 0 0 auto;flex:none;cursor:pointer;
+  padding:0;border:0;background:transparent;color:var(--bf-muted);border-radius:12px;
+}
+.bf-head .bf-close:hover{background:var(--bf-paper)}
+html body .bf-sheet .bf-scroll,html body dialog[open]:has(>.stack:only-child):has(input,textarea,select,form)>.stack:only-child {
+  flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;
+  gap:15px;padding:10px calc(var(--bf-space) - 7px) 18px var(--bf-space);
+  margin:9px 7px 9px 0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--bf-focus) transparent;
+  scroll-padding-block:14px;overflow-wrap:anywhere;
+}
+.bf-scroll>* {flex-shrink:0;min-width:0}
+.bf-scroll:focus-visible {outline:2px solid var(--bf-focus);outline-offset:-3px}
+.bf-scroll::-webkit-scrollbar {width:8px;height:8px}
+.bf-scroll::-webkit-scrollbar-thumb {background:var(--bf-focus);border-radius:20px;border:2px solid transparent;background-clip:padding-box}
+.bf-scroll::-webkit-scrollbar-button {display:none}
+html body dialog[open]:has(>.stack:only-child):has(input,textarea,select,form) {display:flex;flex-direction:column;overflow:hidden!important;padding:0;min-height:0}
+html body .bf-sheet .bf-actions {
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  border-top:1px solid var(--bf-line);background:var(--bf-paper);padding:14px var(--bf-space) max(14px,env(safe-area-inset-bottom));flex:none;
+}
+.bf-actions>.business-actions {display:flex;flex-wrap:wrap;gap:10px;margin:0;justify-content:flex-end;max-width:100%}
+html body .bf-sheet .bf-actions :is(button,.btn) {
+  margin:0;min-height:46px;width:fit-content;min-width:0;max-width:100%;white-space:normal;
+  border-radius:13px;padding:11px 16px;overflow-wrap:anywhere;font-size:.94rem;line-height:1.35;
+  text-align:center;justify-content:center;
+}
+html body .bf-sheet .bf-actions :is(.btn.primary,button[type=submit]:not(.danger)) {
+  color:var(--bf-on);background:var(--bf-accent);border-color:transparent;
+}
+
+html body .bf-sheet :is(.field,label:not(.check):not(:has(input[type=checkbox],input[type=radio]))) {font-size:.92rem;font-weight:600;line-height:1.45;min-width:0;margin:0;display:grid;gap:6px}
+html body .bf-sheet :is(input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden]),select,textarea) {
+  border:1px solid color-mix(in srgb,var(--bf-ink) 28%,var(--bf-paper));
+  border-radius:12px;background:var(--bf-paper);color:var(--bf-ink);
+  min-height:48px;min-width:0;max-width:100%;width:100%;font-size:16px;line-height:1.4;padding:11px 12px;margin:0;
+}
+html body .bf-sheet input[readonly] {background:var(--bee-raised,#f3f4f2);border-style:dashed}
+html body .bf-sheet .bf-scroll label:has(>input:is([type=checkbox],[type=radio])) {display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+html body .bf-sheet .bf-scroll :is(input[type=checkbox],input[type=radio]) {width:21px;height:21px;min-height:0;flex:none;margin:0}
+html body .bf-sheet .bf-scroll :is(.two,.bf-pair) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.bf-group {min-width:0;margin:0;padding:0;border:0;display:grid;gap:14px}
+.bf-group+.bf-group {border-top:1px solid var(--bf-line);padding-top:20px;margin-top:4px}
+.bf-group>legend {float:inline-start;width:100%;padding:0;display:flex;align-items:center;gap:9px;font-size:1.06rem;font-weight:700;letter-spacing:-.02em}
+.bf-group>legend svg {color:var(--bf-focus)}
+.bf-group :is(small,.tiny,.muted) {line-height:1.5;font-size:.85rem;color:var(--bf-muted)}
+.bf-group :is(.note,#productPricePreview){margin:0;padding:13px;border-radius:13px;background:var(--bf-tint);color:var(--bf-ink)}
+@media(max-width:600px){
+  html body .bf-sheet .bf-scroll :is(.two,.bf-pair){grid-template-columns:minmax(0,1fr);gap:13px}
+  .bf-sheet{--bf-space:16px}
+  html body .bf-sheet .bf-head{padding-block:12px;gap:9px}
+  html body .bf-sheet .bf-actions {padding-block-start:10px;gap:8px}
+  html body .bf-sheet .bf-actions :is(button,.btn){padding:10px;font-size:.89rem}
+  html body .bf-sheet .bf-actions>.primary{flex:1 1 140px}
+  .bf-mark{width:40px;height:40px;border-radius:13px}
+}
+@media(max-height:500px){
+  html body .bf-sheet .bf-head,html body .bf-sheet .bf-actions {padding-block:6px}
+  .bf-mark,.bf-caption small{display:none}
+  html body .bf-sheet .bf-scroll{margin-block:4px}
+  html body .bf-sheet .bf-actions:has(>button:nth-child(3)){max-height:32dvh;overflow:auto}
+}
+@media(prefers-reduced-transparency:reduce){dialog:has(form,input,select,textarea)::backdrop{backdrop-filter:none}}
+
+html body :is(#activation,#marketing-dialog)[open],html body dialog.bf-sheet[open] {
+  display:flex;flex-direction:column;overflow:hidden!important;max-height:90dvh;
+}
+.bf-native-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bf-focus) transparent;padding:6px;margin-block:8px}
+.bf-native-scroll>* {max-width:100%}
+
+html body dialog[open]:has(>.stack:only-child):has(input,textarea,select,form)>.stack>h2:first-child {
+  position:sticky;top:-10px;z-index:1;background:var(--bf-paper);
+  margin:0;padding:12px 0;border-bottom:1px solid var(--bf-line);
+}
+html body .bf-sheet .business-actions {position:static}
+html body dialog.bf-sheet[open] {padding:0;max-width:calc(100vw - 24px);border-radius:22px}
+html body .bf-scroll :is(input,select,textarea):focus-visible {outline:2px solid var(--bf-focus);outline-offset:2px}
+@media(max-width:600px){
+  html body .bf-scroll :is(input,select,textarea):not([type=checkbox],[type=radio]) {font-size:16px}
+  html body .bf-sheet .bf-actions>.business-actions {width:100%;gap:8px}
+}
+
+html body #delivery-scanner{width:min(92vw,440px);max-height:92dvh;margin:auto;padding:0;overflow:hidden;border-radius:24px;border:1px solid var(--bf-line);background:var(--bf-paper);color:var(--bf-ink)}
+#delivery-scanner::backdrop{background:#140e0d9c}
+#delivery-scanner>.stack{padding:20px;max-height:88dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#delivery-scanner :is(p,h2){margin:0}
+#delivery-scanner video{display:block;width:100%;max-height:36dvh;object-fit:contain;background:#181818;border-radius:16px}
+#delivery-scanner [hidden]{display:none!important}
+#delivery-scanner button{width:100%;min-height:48px;white-space:normal}
+html body .order-management-foot:has(.order-step-back){flex-wrap:wrap;gap:10px}
+html body .order-management-foot .order-actions{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
+html body .order-management-foot .order-actions .btn{min-height:44px;max-width:100%;white-space:normal}
+html body .order-management-foot .order-step-back{font-weight:600}
+html body [data-online-order][aria-busy=true]{outline:2px solid var(--bf-focus)}

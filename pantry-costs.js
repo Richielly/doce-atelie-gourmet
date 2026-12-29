@@ -14,6 +14,9 @@
   return db;
  }
  function unitCost(i){return i.qty>0?Number(i.stockValue||0)/i.qty:Number(i.lastUnitCost||0);}
+ function ingredientCostKnown(db,i){const v=unitCost(i);return Number.isFinite(v)&&v>=0&&(v>0||i.costConfigured===true||(db.pantryMovements||[]).some(m=>m.id===i.id&&m.kind==='Entrada'&&!m.cancelledAt&&m.qty>0&&m.total===0));}
+ function recipeConfigured(db,r){try{return requirements(db,r).every(x=>ingredientCostKnown(db,x.item));}catch{return false;}}
+ function componentKnown(p){const field=Number(p.stock)>0&&Number.isFinite(p.inventoryCost)?'inventoryCost':'cost',flag=field==='cost'?'costConfigured':'inventoryCostConfigured';return Number.isFinite(p[field])&&p[field]>=0&&p[flag]!==false&&(p[field]>0||p[flag]===true);}
  function available(db,i,today=day()){
   if(!i.trackExpiry)return i.qty;
   const lots=db.pantryLots.filter(l=>l.ingredientId===i.id&&l.qty>0),accounted=lots.reduce((s,l)=>s+l.qty,0);
@@ -32,12 +35,12 @@
   const components=(kit.items||[]).map(l=>{const p=(db.products||[]).find(p=>p.id===l.product);if(!p)throw Error('Produto do kit não encontrado.');const unit=componentCost(p);return {product:p.id,name:p.name,qty:l.qty,unitCost:unit,total:round(unit*l.qty)};});
   const supplies=(kit.supplies||[]).map(l=>{const i=db.pantry.find(i=>i.id===l.id);if(!i)throw Error('Insumo do kit não encontrado.');const unit=unitCost(i);return {id:i.id,name:i.name,unit:i.unit,qty:l.qty,unitCost:unit,total:round(unit*l.qty)};});
   const extra=number(kit.extraCost||0,'Outros custos');
-  return {components,supplies,extra,total:round(components.reduce((s,x)=>s+x.total,0)+supplies.reduce((s,x)=>s+x.total,0)+extra)};
+  return {components,supplies,extra,configured:(kit.items||[]).every(l=>componentKnown((db.products||[]).find(p=>p.id===l.product)||{}))&&(kit.supplies||[]).every(l=>ingredientCostKnown(db,db.pantry.find(i=>i.id===l.id))),total:round(components.reduce((s,x)=>s+x.total,0)+supplies.reduce((s,x)=>s+x.total,0)+extra)};
  }
  function reconcile(db){
   migrate(db);
-  for(const p of db.products||[]){const recipes=db.recipes.filter(r=>r.product===p.id);if(recipes.length===1){try{const r=recipes[0];if(p.stock>0&&!Number.isFinite(p.inventoryCost)&&Number.isFinite(p.cost))p.inventoryCost=p.cost;p.cost=round(recipeCost(db,r)/number(r.yieldQty,'Rendimento',1));p.costSource='recipe';}catch{/* Keep prior cost until a broken legacy recipe is repaired. */}}}
-  for(const kit of db.kits){const p=(db.products||[]).find(p=>p.id===kit.product);if(p){try{p.cost=round(kitCost(db,kit).total);p.costSource='kit';}catch{/* Keep prior cost until the kit is repaired. */}}}
+  for(const p of db.products||[]){const recipes=db.recipes.filter(r=>r.product===p.id);if(recipes.length===1){try{const r=recipes[0];if(p.stock>0&&!Number.isFinite(p.inventoryCost)&&Number.isFinite(p.cost)){p.inventoryCost=p.cost;p.inventoryCostConfigured=p.costConfigured!==false&&p.cost>0;}p.cost=round(recipeCost(db,r)/number(r.yieldQty,'Rendimento',1));p.costSource='recipe';p.costConfigured=recipeConfigured(db,r);}catch{p.costConfigured=false;/* Keep numeric history, but do not present an incomplete recipe as a known cost. */}}}
+  for(const kit of db.kits){const p=(db.products||[]).find(p=>p.id===kit.product);if(p){try{const c=kitCost(db,kit);p.cost=round(c.total);p.costSource='kit';p.costConfigured=c.configured;}catch{p.costConfigured=false;/* Repair the kit before calculating its margin. */}}}
   return db;
  }
  // The brand belongs to the purchase (and to the package code), never to the ingredient:
@@ -126,21 +129,49 @@
  function consumeItems(db,req,at,kind){
   for(const x of req){const avg=unitCost(x.item);let remaining=x.qty;const lots=db.pantryLots.filter(l=>l.ingredientId===x.item.id&&l.qty>0&&(!x.item.trackExpiry||!l.expiry||l.expiry>=day())).sort((a,b)=>(a.expiry||'9999').localeCompare(b.expiry||'9999')||a.at-b.at);for(const lot of lots){const used=Math.min(remaining,lot.qty);lot.qty=round(lot.qty-used,3);remaining=round(remaining-used,3);if(remaining<=0)break;}x.item.qty=round(x.item.qty-x.qty,3);x.item.stockValue=x.item.qty?round(Math.max(0,x.item.stockValue-avg*x.qty)):0;x.item.lastUnitCost=avg;db.pantryMovements.push({at,kind,id:x.item.id,name:x.item.name,unit:x.item.unit,qty:-x.qty,total:-round(avg*x.qty)});}
  }
- function stockIn(p,units,cost){const oldQty=Number(p.stock)||0,oldCost=Number.isFinite(p.inventoryCost)?p.inventoryCost:Number(p.cost)||0;p.stock=oldQty+units;p.inventoryCost=round((oldQty*oldCost+cost)/p.stock);}
+ function stockIn(p,units,cost,configured=true){const oldQty=Number(p.stock)||0,oldCost=Number.isFinite(p.inventoryCost)?p.inventoryCost:Number(p.cost)||0,oldKnown=oldQty===0||componentKnown(p);p.stock=oldQty+units;p.inventoryCost=round((oldQty*oldCost+cost)/p.stock);p.inventoryCostConfigured=oldKnown&&configured;}
  // Consumes the pantry for full recipes; where the units go is up to the caller.
  function brew(db,recipe,batches){
   batches=number(batches,'Número de receitas',1);if(!Number.isInteger(batches))throw Error('Informe um número inteiro de receitas.');
   const p=db.products.find(p=>p.id===recipe?.product);if(!p)throw Error('Produto não encontrado.');
   const units=number(recipe.yieldQty,'Rendimento',1)*batches;if(!Number.isInteger(units))throw Error('O rendimento deve ser inteiro.');
   const req=requirements(db,recipe,batches);if(req.some(x=>x.short>.0001))throw Error('Ingredientes insuficientes ou vencidos.');
+  const costConfigured=req.every(x=>ingredientCostKnown(db,x.item));
   const cost=round(req.reduce((s,x)=>s+unitCost(x.item)*x.qty,0)+number(recipe.extraCost||0,'Custo adicional')*batches),at=Date.now();
   const lines=req.map(x=>({id:x.item.id,name:x.item.name,unit:x.item.unit,qty:x.qty,unitCost:unitCost(x.item),total:round(unitCost(x.item)*x.qty)}));
   consumeItems(db,req,at,'Consumo na produção');
-  return {p,at,batches,units,cost,lines,extraCost:round((recipe.extraCost||0)*batches)};
+  return {p,at,batches,units,cost,costConfigured,lines,extraCost:round((recipe.extraCost||0)*batches)};
  }
  function produce(db,recipe,batches){
-  const run=brew(db,recipe,batches);stockIn(run.p,run.units,run.cost);
-  db.production.push({at:run.at,product:run.p.id,batches:run.batches,units:run.units,cost:run.cost,unitCost:round(run.cost/run.units),ingredients:run.lines,extraCost:run.extraCost});reconcile(db);return db.production.at(-1);
+  const run=brew(db,recipe,batches);stockIn(run.p,run.units,run.cost,run.costConfigured);
+  db.production.push({at:run.at,product:run.p.id,batches:run.batches,units:run.units,cost:run.cost,costConfigured:run.costConfigured,unitCost:round(run.cost/run.units),ingredients:run.lines,extraCost:run.extraCost});reconcile(db);return db.production.at(-1);
+ }
+ /* Made-to-order production: what the order needs stays out of the sale balance (`reservedUnits`);
+    only what the recipe yields beyond it goes on sale. */
+ function orderProduced(db,orderId,productId){return (db.production||[]).filter(r=>r.orderId===orderId&&r.product===productId&&!r.released).reduce((s,r)=>s+(Number(r.reservedUnits)||0),0);}
+ function produceForOrder(db,orderId,recipe,batches,need){
+  need=Math.floor(Number(need));if(!orderId||!(need>0))throw Error('Esta encomenda não precisa de mais produção deste produto.');
+  const run=brew(db,recipe,batches),reservedUnits=Math.min(run.units,need),extra=run.units-reservedUnits,value=round(run.cost*reservedUnits/run.units);
+  if(extra)stockIn(run.p,extra,run.cost-value,run.costConfigured);
+  db.production.push({at:run.at,product:run.p.id,batches:run.batches,units:run.units,cost:run.cost,costConfigured:run.costConfigured,unitCost:round(run.cost/run.units),ingredients:run.lines,extraCost:run.extraCost,orderId,reservedUnits,reservedCost:value});
+  reconcile(db);return db.production.at(-1);
+ }
+ // Shops without a recipe sheet for the product still record that the order's units were made.
+ function markOrderProduced(db,orderId,productId,units){
+  units=Math.floor(Number(units));const p=db.products.find(p=>p.id===productId);
+  if(!orderId||!p||!(units>0))throw Error('Informe quantas unidades foram produzidas para a encomenda.');
+  db.production.push({at:Date.now(),product:p.id,batches:0,units,cost:0,unitCost:0,orderId,reservedUnits:units,reservedCost:0,costConfigured:false,manual:true});return db.production.at(-1);
+ }
+ // A cancelled order no longer needs what was made for it: the merchant sends it to the sale balance.
+ function releaseOrderProduction(db,orderId){
+  let units=0;
+  for(const r of db.production||[]){
+   if(r.orderId!==orderId||r.released||!(r.reservedUnits>0))continue;
+   const p=db.products.find(p=>p.id===r.product);if(!p)continue;
+   stockIn(p,r.reservedUnits,Number.isFinite(r.reservedCost)?r.reservedCost:round(r.cost*r.reservedUnits/r.units),r.costConfigured!==false&&!r.manual);r.released=true;units+=r.reservedUnits;
+  }
+  if(!units)throw Error('Não há produção desta encomenda para enviar ao estoque.');
+  reconcile(db);return units;
  }
  const NO_BRAND='Marca não informada';
  function comparisons(db,id,{from='',to='',supplier='',code='',brand:brandFilter=''}={}){
@@ -212,6 +243,6 @@
    feasible:products.length>0&&!errors.length&&ingredients.every(x=>x.missing===0),
    estimatedPurchase:round(ingredients.reduce((s,x)=>s+x.missing*x.unitCost,0),2)};
  }
- const api={round,day,date,norm,barcode,migrate,unitCost,available,requirements,recipeCost,reconcile,findBarcode,linkBarcode,purchase,purchaseLot,assertEditable,editPurchase,purchaseDeletion,cancelPurchase,unlinkBarcode,produce,brew,stockIn,consumeItems,componentCost,kitCost,comparisons,brand,brandsOf,usage,setActive,mergeCheck,merge,productionCapacity,productionPlan};
+ const api={ingredientCostKnown,recipeConfigured,componentKnown,round,day,date,norm,barcode,migrate,unitCost,available,requirements,recipeCost,reconcile,findBarcode,linkBarcode,purchase,purchaseLot,assertEditable,editPurchase,purchaseDeletion,cancelPurchase,unlinkBarcode,produce,brew,stockIn,orderProduced,produceForOrder,markOrderProduced,releaseOrderProduction,consumeItems,componentCost,kitCost,comparisons,brand,brandsOf,usage,setActive,mergeCheck,merge,productionCapacity,productionPlan};
  if(typeof module!=='undefined')module.exports=api;if(root)root.DocePantry=api;
 })(typeof window!=='undefined'?window:null);

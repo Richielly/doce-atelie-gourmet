@@ -83,7 +83,7 @@
   const recipe=(db.recipes||[]).find(r=>r.product===productId);if(!recipe)throw Error('Cadastre a ficha técnica de '+line.name+' para produzir por aqui.');
   const run=P.brew(db,recipe,batches),p=lookup(db,productId),reservedUnits=Math.min(run.units,line.toMake),extra=run.units-reservedUnits,value=run.cost*reservedUnits/run.units;
   addReserve(plan,productId,reservedUnits,value);
-  if(extra)P.stockIn(p,extra,run.cost-value);
+  if(extra)P.stockIn(p,extra,run.cost-value,run.costConfigured);
   const record={at:run.at,product:productId,batches:run.batches,units:run.units,cost:run.cost,unitCost:round(run.cost/run.units),ingredients:run.lines,extraCost:run.extraCost,kitPlan:plan.id,reservedUnits};
   db.production.push(record);P.reconcile(db);return record;
  }
@@ -112,12 +112,13 @@
   const at=Date.now(),supplies=needs.map(x=>({id:x.item.id,name:x.item.name,unit:x.item.unit,qty:x.qty,unitCost:P.unitCost(x.item),total:round(P.unitCost(x.item)*x.qty)}));
   const components=lines.map(x=>({product:x.p.id,name:x.p.name,qty:x.qty,unitCost:round(x.unitCost),total:round(x.unitCost*x.qty)}));
   const extraCost=round(Number(kit.extraCost||0)*kits),cost=round(components.reduce((s,c)=>s+c.total,0)+supplies.reduce((s,c)=>s+c.total,0)+extraCost);
+  const costConfigured=lines.every(x=>P.componentKnown(x.p))&&needs.every(x=>P.ingredientCostKnown(db,x.item));
   P.consumeItems(db,needs,at,'Consumo na montagem');
   for(const x of lines){
    if(plan){const held=reservedOf(plan,x.p.id),left=held.qty-x.qty;plan.reserved={...plan.reserved,[x.p.id]:{qty:left,value:left?round(held.value-x.unitCost*x.qty):0}};}
    else x.p.stock-=x.qty;
   }
-  P.stockIn(product,kits,cost);
+  P.stockIn(product,kits,cost,costConfigured);
   const record={at,kind:'assembly',kit:kit.id,product:product.id,qty:kits,cost,unitCost:round(cost/kits),plan:plan?.id||null,components,supplies,extraCost};
   db.kitAssemblies.push(record);
   if(plan){plan.assembled+=kits;if(plan.assembled>=plan.target){release(db,plan);plan.status='done';plan.closedAt=at;}}

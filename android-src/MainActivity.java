@@ -13,9 +13,16 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NearbyPositionPlugin.class);
+        registerPlugin(ElumePasskeysPlugin.class);
+        registerPlugin(BeelieveAppearancePlugin.class);
+        registerPlugin(BeelieveReportsPlugin.class);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WebView webView = getBridge().getWebView();
+        boolean dark = BeelieveAppearancePlugin.savedDark(this);
+        BeelieveAppearancePlugin.applyToWindow(this, dark);
+        webView.setBackgroundColor(android.graphics.Color.parseColor(dark ? "#171c18" : "#FFF9ED"));
         ViewCompat.setOnApplyWindowInsetsListener(webView, (view, windowInsets) -> {
             Insets safe = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars()

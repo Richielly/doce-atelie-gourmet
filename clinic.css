@@ -1,0 +1,192 @@
+/* Configuração exclusiva do responsável. O painel não deve sobrepor o atributo hidden. */
+.clinic-settings[hidden]{display:none!important}
+.clinic-settings:not([hidden]){max-width:680px;gap:16px;margin-inline:auto}
+.clinic-settings input[type=text],.clinic-settings input[name=clinicSpecialty]{min-height:48px;font-size:16px}
+.clinic-settings .check{min-height:46px;display:flex;align-items:center;gap:12px}
+.clinic-settings .check input{width:22px;height:22px;flex-shrink:0;accent-color:var(--p)}
+.clinic-settings p{margin:0;line-height:1.55}
+.clinic-settings button{min-height:46px;justify-self:start}
+@media(max-width:520px){.clinic-settings button{width:100%}}
+.clinic-hub,.clinic-sheet {
+ --clinic-text:var(--ink,var(--text,#262626));
+ --tone:var(--p,var(--primary,var(--accent,#176856)));
+ color:var(--clinic-text);
+ background:var(--surface,#fff);
+ border:1px solid color-mix(in srgb,var(--tone) 22%,transparent);
+ border-radius:22px;
+ padding:clamp(16px,4vw,26px);
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.clinic-hub {
+ margin:0 0 18px;
+ background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 10%,var(--surface,#fff)),var(--surface,#fff));
+}
+.clinic-hub h2,.clinic-sheet h2,.clinic-sheet h3,.clinic-sheet p {margin:0}
+.clinic-hub button,.clinic-sheet button {
+ cursor:pointer;min-height:46px;padding:10px 16px;font:inherit;font-weight:650;
+ color:var(--clinic-text);background:color-mix(in srgb,var(--tone) 10%,var(--surface,#fff));
+ border:1px solid color-mix(in srgb,var(--tone) 28%,transparent);border-radius:14px;
+ white-space:normal;overflow-wrap:anywhere;
+}
+.clinic-sheet {width:min(94vw,600px);max-height:90dvh;overflow:hidden;box-sizing:border-box;padding:0;color-scheme:inherit}
+.clinic-sheet::backdrop {background:rgba(18,24,33,.55);backdrop-filter:blur(5px)}
+.clinic-sheet header {position:static;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:10px}
+.clinic-sheet header h2 {font-size:1.18rem;line-height:1.3;min-width:0;text-wrap:pretty}
+.clinic-sheet[open]{display:flex;flex-direction:column}
+.clinic-sheet header{flex:none;max-height:30dvh;overflow-y:auto;box-sizing:border-box}
+.clinic-sheet header button{align-self:flex-start;position:sticky;top:0}
+.clinic-sheet .clinic-body{min-height:0;max-height:none;grid-auto-rows:max-content}
+.clinic-sheet .clinic-body :is(details,section,div,summary),.clinic-hub>*{min-width:0}
+.clinic-sheet .clinic-body :is(button,summary),.clinic-hub button{line-height:1.4;text-wrap:pretty;word-break:normal}
+.clinic-sheet .clinic-body .clinic-credit{flex-wrap:wrap}
+.clinic-sheet .clinic-credit strong{white-space:normal}
+.clinic-sheet .clinic-body select{text-overflow:ellipsis}
+.clinic-sheet .clinic-body .clinic-contract{box-sizing:border-box}
+.clinic-body .clinic-tags:empty{display:none}
+.clinic-body {max-height:calc(90dvh - 110px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 18px 22px;margin-right:5px}
+.clinic-body,.clinic-body section,.clinic-body>div,.clinic-body label {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.clinic-body section {border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:18px 0 8px}
+.clinic-slots {display:flex;gap:10px;flex-wrap:wrap}
+.clinic-slots p {width:100%}
+.clinic-body select,.clinic-body input,.clinic-body textarea {padding:12px;font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:12px;min-height:46px;box-sizing:border-box;width:100%;min-width:0}
+.clinic-body textarea {min-height:88px;resize:vertical}
+.clinic-body label:has(input[type=checkbox]) {display:flex;align-items:center;min-height:44px}
+.clinic-body input[type=checkbox] {accent-color:var(--tone);width:22px;height:22px;min-height:22px}
+.clinic-body img {width:100%;max-height:320px;object-fit:contain;border-radius:15px}
+.clinic-body summary {padding:12px 0;cursor:pointer}
+.clinic-body p {white-space:pre-line}
+.clinic-sheet :focus-visible,.clinic-hub :focus-visible {outline:3px solid var(--tone);outline-offset:2px}
+.clinic-sheet button:disabled {opacity:.6}
+
+
+.clinic-hub {display:grid;gap:8px;box-shadow:0 6px 24px #162b2409}
+.clinic-hub small {font-size:.76rem;font-weight:700;letter-spacing:.08em;color:var(--tone)}
+.clinic-hub h2 {font-size:clamp(1.22rem,4vw,1.55rem);letter-spacing:-.025em}
+.clinic-hub button {justify-self:start;margin-top:6px}
+.clinic-sheet .clinic-body>div>details {border:1px solid color-mix(in srgb,var(--tone) 19%,transparent);border-radius:16px;padding:0 14px}
+.clinic-sheet .clinic-body>div>details>summary {font-weight:650;min-height:46px;box-sizing:border-box}
+.clinic-body section>button,.clinic-hub button {background:var(--tone);color:var(--on-primary,#fff);margin:0}
+.clinic-body section>h3 {font-size:1.08rem}
+.clinic-sheet .clinic-body label {gap:6px;font-size:.94rem;font-weight:550}
+.clinic-sheet .clinic-body :is(input,textarea,select){font-size:16px;font-weight:400}
+.clinic-body :is(button,label,p,img,section){max-width:100%;min-width:0;box-sizing:border-box}
+.clinic-sheet header {border-bottom:1px solid color-mix(in srgb,currentColor 13%,transparent);margin-bottom:14px}
+.clinic-sheet header button {flex:0 0 auto}
+.clinic-sheet .clinic-body>div>button:last-child {color:#a42626;background:#fff7f6;border-color:#e6c4c0}
+.clinic-sheet .clinic-body label[hidden]{display:none}
+.clinic-sheet .clinic-body>div>section:first-child{border:none;padding-top:4px}
+.clinic-body :disabled {cursor:progress}
+@media(max-width:520px){
+ .clinic-sheet {width:calc(100% - 20px);max-width:calc(100% - 20px)}
+ .clinic-hub button {width:100%}
+}
+.clinic-body .clinic-credit{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--tone) 9%,transparent)}
+.clinic-credit strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.clinic-body .clinic-contract{min-width:0;max-width:100%;border:1px solid color-mix(in srgb,var(--tone) 30%,transparent);border-radius:14px;padding:12px}
+.clinic-contract summary{cursor:pointer;font-weight:650}
+.clinic-contract[open] label{margin:14px 0}
+.clinic-body input[type=file]{overflow:hidden;white-space:nowrap}
+.clinic-body input[type=number][readonly]{background:color-mix(in srgb,var(--tone) 6%,transparent)}
+.clinic-body label:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;min-height:46px}
+.clinic-body label input[type=checkbox]{width:22px;height:22px;flex-shrink:0;min-height:0}
+.clinic-hub button+button {margin-top:6px}
+.clinic-body input:invalid:focus-visible{outline-color:#a42725}
+.clinic-body section .clinic-action{min-height:46px}
+.clinic-body p{white-space:pre-line}
+.clinic-body details.clinic-contract p{font-size:.9rem;line-height:1.45}
+.clinic-body .clinic-contract textarea{min-height:150px}
+.clinic-body .clinic-contract summary{line-height:1.35;min-height:44px;display:list-item}
+
+
+.clinic-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.clinic-tags span{padding:.25rem .65rem;border-radius:1rem;background:color-mix(in srgb,currentColor 9%,transparent);font-size:.875rem;overflow-wrap:anywhere}
+.clinic-body blockquote{margin:.35rem 0 1rem;padding:.25rem .8rem;border-inline-start:3px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.clinic-navigation{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.clinic-times{padding:0;border:none;min-width:0;margin:0}
+.clinic-times legend{font-weight:650;margin-bottom:8px}
+.clinic-times .clinic-slots label{cursor:pointer;display:flex;gap:8px;align-items:center;min-height:46px;padding:8px 14px;border:1px solid var(--bf-line);border-radius:14px;box-sizing:border-box}
+.clinic-times .clinic-slots label:has(:checked){background:var(--bf-tint);border-color:var(--bf-focus);font-weight:700}
+.clinic-times .clinic-slots input[type=radio]{width:18px;height:18px;min-height:0;margin:0;flex:none}
+
+/* Clinical schedule: a short time column leaves the remaining width for names. */
+.clinic-agenda{container-type:inline-size;background:var(--surface,#fff);padding:clamp(10px,3vw,22px);display:grid;gap:14px}
+.clinic-agenda :is(h1,h3,p){margin:0;line-height:1.35}
+.clinic-agenda h1{font-size:clamp(1.25rem,4vw,1.65rem);letter-spacing:-.025em;flex:1}
+.ca-title,.ca-period,.ca-links,.ca-modes{display:flex;align-items:center;gap:8px}
+.ca-title,.ca-links{flex-wrap:wrap}
+.ca-title,.ca-content,.ca-group{min-width:0}
+.ca-content,.ca-group{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ca-content:empty{display:none}
+.clinic-hub button[data-clinic-control],.clinic-sheet header button[data-clinic-control]{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;gap:8px;
+ min-width:0;min-height:44px;margin:0;padding:8px 12px;max-width:100%;width:auto;
+ border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:13px;
+ background:color-mix(in srgb,var(--tone) 5%,var(--surface,#fff));color:var(--clinic-text);
+ font:600 .94rem/1.35 system-ui,sans-serif;cursor:pointer;white-space:normal
+}
+:is(.clinic-hub,.clinic-sheet) [data-clinic-control] svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:is(.clinic-hub,.clinic-sheet) button.ca-control:has(>svg:only-child){width:44px;height:44px;flex:0 0 44px;padding:0}
+.clinic-hub .ca-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.clinic-hub .ca-modes button{flex-direction:column;gap:4px;padding:8px 0;border:0;font-size:.8rem;font-weight:600;background:transparent;min-height:56px}
+.clinic-hub .ca-modes [aria-pressed=true],.clinic-hub .ca-links button:first-child{background:var(--tone);color:var(--on-primary,var(--store-accent-ink,#fff))}
+.ca-period strong{flex:1;text-align:center;font-size:1rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.clinic-hub .ca-period button{background:transparent}
+.ca-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.clinic-hub .ca-strip button{flex-direction:column;gap:2px;font-size:.79rem;padding:7px 0;border-color:transparent}
+.clinic-hub .ca-strip button[aria-current=date]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--surface,#fff))}
+.ca-date strong{font-size:1.03rem}
+.ca-dots{height:7px;display:flex;align-items:center;gap:2px}
+.clinic-agenda [data-status=confirmed]{--status-color:#3577db}
+.clinic-agenda [data-status=arrived]{--status-color:#cd7703}
+.clinic-agenda [data-status=in_service]{--status-color:#129579}
+.clinic-agenda [data-status=completed]{--status-color:#7d61be}
+.clinic-agenda [data-status=cancelled]{--status-color:#cb4854}
+.clinic-agenda [data-status=no_show]{--status-color:#777d89}
+.clinic-agenda i[data-status]{display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;background:var(--status-color)}
+.ca-group h3{display:flex;align-items:center;gap:10px;font-size:1rem;margin:8px 0 0;letter-spacing:-.015em}
+.ca-group h3::first-letter{text-transform:uppercase}
+.ca-group h3 small{margin-left:auto;letter-spacing:0;font-variant-numeric:tabular-nums;color:inherit}
+.clinic-hub .ca-group .ca-entry{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;justify-content:stretch;
+ border:1px solid color-mix(in srgb,var(--status-color) 26%,transparent);
+ border-inline-start:4px solid var(--status-color);text-align:left;width:100%;padding:13px 12px;
+ background:color-mix(in srgb,var(--status-color) 6%,var(--surface,#fff));font-weight:400
+}
+.ca-entry time{align-self:start;font:700 1rem/1.4 system-ui;font-variant-numeric:tabular-nums}
+.ca-info{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.ca-info strong{font-size:1rem}
+.ca-entry .ca-info small{display:flex;align-items:center;gap:6px;font-size:.8rem;letter-spacing:0;color:inherit;margin-top:2px}
+.ca-entry[aria-expanded=true] svg{transform:rotate(90deg)}
+.clinic-hub button.ca-entry[aria-expanded=true]{border-color:var(--status-color)}
+.ca-detail{min-width:0;padding:3px;scroll-margin:100px 0 130px}
+.ca-detail .panel{margin:8px 0 0}
+.ca-detail:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.clinic-hub .ca-detail button[data-clinic-control]{width:100%;min-height:48px}
+@container (max-width:345px){
+ .clinic-hub .ca-modes{gap:2px}
+ .clinic-hub .ca-modes button{font-size:.75rem}
+ .clinic-hub .ca-group .ca-entry{gap:8px;padding:12px 8px}
+ .ca-period{gap:4px}
+ .ca-period strong{font-size:.9rem}
+ .ca-strip{gap:2px}
+}
+@container (min-width:650px){
+ .clinic-hub .ca-modes button{flex-direction:row;gap:9px;min-height:46px;font-size:.95rem}
+ .clinic-hub .ca-strip button{flex-direction:row;gap:8px}
+ .ca-entry .ca-info{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center}
+ .ca-entry .ca-info small{margin:0}
+ .ca-entry time{align-self:center}
+}
+@media(hover:hover){.clinic-hub button[data-clinic-control]:hover{box-shadow:inset 0 0 0 2px var(--tone)}}
+
+.ca-entry{scroll-margin-block-start:clamp(105px,19dvh,185px)}
+.clinic-hub button[data-clinic-control]:focus-visible{outline:3px solid var(--tone);outline-offset:2px}
+.ca-detail .appointment-actions{flex-wrap:wrap}
+.clinic-agenda .ca-detail :is(h3,.row,.actions,.panel){min-width:0;overflow-wrap:anywhere}
+.clinic-hub .ca-detail .appointment-actions>button{max-width:100%;white-space:normal}
+
+.clinic-agenda [data-status=recovery]{--status-color:#bb4d31}
+.clinic-agenda .ca-entry time{letter-spacing:-.02em}
+.clinic-agenda .ca-title button,.clinic-agenda .ca-period button{touch-action:manipulation}

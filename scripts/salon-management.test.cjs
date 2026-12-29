@@ -1,6 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const window={};const context=vm.createContext({window,Date});
 vm.runInContext(fs.readFileSync(require.resolve('../salon-icons.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(require.resolve('../salon-calendar-ui.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../salon-management-ui.js'),'utf8'),context);
 const ui=window.ElumeSalonManagement;
 test('situação combina ícone, texto e etapa atual; remanejamento não promete atendimento',()=>{

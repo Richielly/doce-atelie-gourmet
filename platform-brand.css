@@ -1,11 +1,17 @@
-/* Platform identity only; never replaces a merchant's theme or logo. */
-:root{--elume-purple:#7137c6;--elume-coral:#f58573;--elume-ink:#3d1858;--elume-cream:#fff9f1}
-.elume-platform-signature{display:flex;align-items:center;justify-content:center;padding:12px 18px;background:var(--elume-cream);border:1px solid #7137c614;border-radius:20px;margin-bottom:20px}
-.elume-platform-signature img{display:block;width:220px;max-width:100%;height:auto}
+/* Beelieve: platform chrome; merchant colors remain owned by each store. */
+:root{--elume-purple:#805B10;--elume-coral:#E9B541;--elume-ink:#292D29;--elume-cream:#FFF9ED;--bee-honey:#E9B541;--bee-ink:#292D29;--bee-sage:#526B55}
+.elume-platform-signature{display:flex;align-items:center;justify-content:center;padding:18px;background:var(--elume-cream);border:1px solid #E9DFC8;border-radius:22px;margin-bottom:24px}
+.elume-platform-signature img{display:block;width:230px;max-width:100%;height:auto}
 .elume-brand .elume-wordmark{display:block;max-width:100%;height:auto}
-.elume-brand small{font-family:system-ui,sans-serif;line-height:1.5}
-.elume-area-context{position:sticky;z-index:18;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 14px;min-height:42px;padding:8px 16px;background:#f0e7fc;color:#4c2282;border-bottom:1px solid #7137c629;font:12px system-ui,sans-serif;text-align:center}
-.elume-area-context strong{font-weight:800;letter-spacing:.3px;text-transform:uppercase}
-.elume-area-context span{max-width:100%;overflow-wrap:anywhere}
-.elume-area-context[data-role=professional]{background:#fff0e9;color:#873c30;border-color:#f5857340}
-.elume-area-context[data-role=customer]{background:#fff9f1;color:#574a63;border-color:#e8ddd1}
+.elume-brand small{font-family:system-ui,sans-serif;line-height:1.6;color:#666B60}
+.elume-area-context{position:sticky;z-index:18;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 14px;min-height:44px;padding:10px 16px;background:#FFF3D4;color:#55431D;border-bottom:1px solid #E9DFC8;font:12px system-ui,sans-serif;text-align:center}
+.elume-area-labels{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.elume-role-badge{display:inline-flex;gap:6px;align-items:center;justify-content:center;max-width:100%;padding:4px 11px;border-radius:999px;background:#28527b;color:#fff;font:750 12px/1.35 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.elume-role-badge svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.elume-area-context[data-role=professional] .elume-role-badge{background:#246044;color:#fff}
+.elume-area-context[data-role=owner] .elume-role-badge{background:#73500d;color:#fff}
+.elume-area-place{min-width:0;max-width:100%;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #805B10;outline-offset:3px}
+:where(a){color:var(--p,#805B10)}
+:root{accent-color:var(--p,#805B10)}
+@media(prefers-reduced-motion:reduce){.elume-brand{animation:none}}

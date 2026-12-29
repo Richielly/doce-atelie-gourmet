@@ -1,162 +1,69 @@
-"""Rebuild Elume Shop's vector mark and Android launchers (requires Pillow)."""
+"""Rebuild Beelieve's approved B/bee monogram as SVG, PNG and Android vector."""
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
+import json
 
-ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / 'android/app/src/main/res'
-VIOLET = '#7137C6'
-INK = '#3D1858'
-CREAM = '#FFF9F1'
-CORAL = '#F58573'
-# One geometry shared by SVG, Android VectorDrawable and raster launchers.
-STROKES = [
-    (VIOLET, [('M', 45, 49), ('L', 31, 63),
-                 ('C', 26, 68, 26, 75, 31, 80), ('C', 36, 85, 43, 85, 48, 80),
-                 ('L', 62, 66), ('C', 67, 61, 67, 54, 62, 49),
-                 ('C', 57, 44, 50, 44, 45, 49)]),
-    (CORAL, [('M', 60, 28), ('L', 46, 42),
-              ('C', 41, 47, 41, 54, 46, 59), ('C', 51, 64, 58, 64, 63, 59),
-              ('L', 77, 45), ('C', 82, 40, 82, 33, 77, 28),
-              ('C', 72, 23, 65, 23, 60, 28)]),
-    # Restore the white crossing on top so the rings visibly weave together.
-    (VIOLET, [('M', 62, 49), ('C', 65, 52, 66, 56, 65, 60)]),
+ROOT=Path(__file__).resolve().parents[1]
+GOLD='#E9B541'; INK='#292D29'; CREAM='#FFF9ED'
+# One geometry source for web, notification and Android assets.
+PATHS=[
+ (GOLD,[('M',202,220),('C',198,135,160,61,106,75),('C',50,90,50,157,110,182),('C',144,196,176,205,202,220),('Z',)]),
+ (GOLD,[('M',194,232),('C',132,190,72,205,58,243),('C',42,291,134,285,194,232),('Z',)]),
+ (INK,[('M',220,118),('L',310,118),('C',397,118,427,190,365,228),('C',442,257,432,386,339,402),('L',166,402),('L',166,342),('C',166,283,188,256,212,230),('C',231,201,229,155,220,118),('Z',)]),
+ (None,[('M',268,161),('L',309,161),('C',354,161,362,205,308,215),('L',257,215),('Z',)]),
+ (GOLD,[('M',233,277),('C',269,250,350,248,373,293),('L',224,293),('C',225,287,228,281,233,277),('Z',)]),
+ (GOLD,[('M',214,327),('L',375,327),('C',365,353,348,361,317,361),('L',214,361),('Z',)]),
 ]
-# Keep the entire mark inside Android's circular adaptive-icon safe zone.
-STROKES = [(color, [(c[0], *(round(54+(n-54)*0.84, 3) for n in c[1:])) for c in commands]) for color, commands in STROKES]
-
-def path(commands):
-    return ' '.join(c[0] + ' '.join(str(n) for n in c[1:]) for c in commands)
-
-paths = ''.join(f'<path d="{path(c)}" stroke="{color}"/>' for color, c in STROKES)
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">'
-       f'<rect width="108" height="108" rx="25" fill="{CREAM}"/>'
-       f'<g fill="none" stroke-width="7.56" stroke-linecap="round" stroke-linejoin="round">{paths}</g></svg>')
-(ROOT / 'elume-icon.svg').write_text(svg + '\n', encoding='utf-8')
-vector = ('<vector xmlns:android="http://schemas.android.com/apk/res/android" '
-          'android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">'
-          + ''.join(f'<path android:fillColor="@android:color/transparent" android:strokeColor="{color}" '
-                    f'android:strokeWidth="7.56" android:strokeLineCap="round" android:strokeLineJoin="round" '
-                    f'android:pathData="{path(c)}"/>' for color, c in STROKES) + '</vector>\n')
-(RES / 'drawable/elume_mark.xml').write_text(vector, encoding='utf-8')
-(RES / 'values/ic_launcher_background.xml').write_text(
-    f'<resources><color name="ic_launcher_background">{CREAM}</color></resources>\n', encoding='utf-8')
-for name in ['ic_launcher', 'ic_launcher_round']:
-    (RES / f'mipmap-anydpi-v26/{name}.xml').write_text(
-        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
-        '<background android:drawable="@color/ic_launcher_background"/>'
-        '<foreground android:drawable="@drawable/elume_mark"/>'
-        '<monochrome android:drawable="@drawable/elume_mark"/></adaptive-icon>\n', encoding='utf-8')
-
-def render(size, background=True, rounded=False):
-    scale = size * 4 / 108
-    im = Image.new('RGBA', (size * 4, size * 4), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(im)
-    if background:
-        draw.rounded_rectangle((0, 0, size*4-1, size*4-1), radius=size*(0.92 if rounded else 0), fill=CREAM)
-    for color, commands in STROKES:
-        points = []
-        for c in commands:
-            if c[0] in ['M', 'L']:
-                current = (c[1], c[2])
-                points.append(current)
-            else:
-                x, y = current
-                for i in range(1, 81):
-                    t = i/80
-                    u = 1-t
-                    points.append((u**3*x+3*u*u*t*c[1]+3*u*t*t*c[3]+t**3*c[5],
-                                   u**3*y+3*u*u*t*c[2]+3*u*t*t*c[4]+t**3*c[6]))
-                current = (c[5], c[6])
-        pixels = [(round(x*scale), round(y*scale)) for x, y in points]
-        width = round(7.56*scale)
-        draw.line(pixels, fill=color, width=width, joint='curve')
-        for x, y in [pixels[0], pixels[-1]]:
-            r = width/2
-            draw.ellipse((x-r, y-r, x+r, y+r), fill=color)
-    return im.resize((size, size), Image.Resampling.LANCZOS)
-
-for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
-    folder = RES / f'mipmap-{density}'
-    render(size, rounded=True).save(folder / 'ic_launcher.png')
-    # A full square is masked by round launchers; explicit circle for older Android.
-    circle = render(size)
-    mask = Image.new('L', (size*4, size*4), 0)
-    ImageDraw.Draw(mask).ellipse((0,0,size*4-1,size*4-1), fill=255)
-    circle.putalpha(mask.resize((size,size), Image.Resampling.LANCZOS))
-    circle.save(folder / 'ic_launcher_round.png')
-    render(round(size*108/48), background=False).save(folder / 'ic_launcher_foreground.png')
-render(512, rounded=True).save(ROOT / 'elume-icon.png')
-print('Elume Shop: SVG, PNG 512, adaptive/themed and legacy Android icons generated.')
-
-# Original rounded wordmark drawn as paths, without system fonts or downloads.
-WORD = [
-    [('M',43,54),('C',34,70,5,69,5,43),('C',5,17,43,16,43,41),('L',6,41)],
-    [('M',65,5),('L',65,65)],
-    [('M',88,24),('L',88,47),('C',88,73,124,73,124,47),('L',124,24)],
-    [('M',148,65),('L',148,24)],
-    [('M',148,38),('C',148,17,178,17,178,38),('L',178,65)],
-    [('M',178,38),('C',178,17,208,17,208,38),('L',208,65)],
-    [('M',272,54),('C',263,70,234,69,234,43),('C',234,17,272,16,272,41),('L',235,41)],
-]
-SHOP = [
-    [('M',18,3),('C',9,-1,1,1,1,8),('C',1,16,19,12,19,21),('C',19,29,8,30,1,25)],
-    [('M',33,1),('L',33,28)], [('M',52,1),('L',52,28)], [('M',33,14),('L',52,14)],
-    [('M',77,1),('C',62,1,62,28,77,28),('C',92,28,92,1,77,1)],
-    [('M',103,28),('L',103,1),('L',113,1),('C',128,1,128,16,113,16),('L',103,16)],
-]
-
-def moved(commands, x=0, y=0, scale=1):
-    return [(c[0], *(round(n*scale+(x if i%2==0 else y),3) for i,n in enumerate(c[1:]))) for c in commands]
-
-def logo_layers(vertical=False):
-    # (color, width, commands); shapes are also exported to native Android.
-    mx,my,ms = (79,-12,162/108) if vertical else (-20,0,180/108)
-    tx,ty,ts = (23,120,1) if vertical else (135,22,1.25)
-    sx,sy,ss = (110,220,.83) if vertical else (385,122,.86)
-    return ([(c,7.56*ms,moved(p,mx,my,ms)) for c,p in STROKES]
-            + [(INK,9.5*ts,moved(p,tx,ty,ts)) for p in WORD]
-            + [(INK if vertical else CORAL,3.4*ss,moved(p,sx,sy,ss)) for p in SHOP])
-
-def logo_svg(layers, w, h):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
-            + ''.join(f'<path d="{path(p)}" fill="none" stroke="{c}" stroke-width="{width}" '
-                      'stroke-linecap="round" stroke-linejoin="round"/>' for c,width,p in layers)+'</svg>\n')
-
-def logo_png(layers,w,h):
-    im=Image.new('RGBA',(w*3,h*3),(0,0,0,0)); d=ImageDraw.Draw(im)
-    for color,width,commands in layers:
-        points=[]
-        for c in commands:
-            if c[0] in ['M','L']:
-                current=c[1:]; points.append(current)
-            else:
-                x,y=current
-                for i in range(1,81):
-                    t=i/80;u=1-t
-                    points.append((u**3*x+3*u*u*t*c[1]+3*u*t*t*c[3]+t**3*c[5],
-                                   u**3*y+3*u*u*t*c[2]+3*u*t*t*c[4]+t**3*c[6]))
-                current=c[5:]
-        pts=[(round(x*3),round(y*3)) for x,y in points]; sw=round(width*3)
-        d.line(pts,fill=color,width=sw,joint='curve')
-        for x,y in [pts[0],pts[-1]]:
-            rr=sw/2;d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=color)
-    return im.resize((w,h),Image.Resampling.LANCZOS)
-
-for name,vertical,w,h in [('horizontal',False,520,160),('vertical',True,320,300)]:
-    layers=logo_layers(vertical)
-    (ROOT/f'elume-logo-{name}.svg').write_text(logo_svg(layers,w,h),encoding='utf-8')
-    logo_png(layers,w,h).save(ROOT/f'elume-logo-{name}.png')
-layers=logo_layers(True)
-(RES/'drawable/elume_wordmark.xml').write_text(
-    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="320dp" '
-    'android:height="300dp" android:viewportWidth="320" android:viewportHeight="300">'
-    + ''.join(f'<path android:fillColor="@android:color/transparent" android:strokeColor="{c}" '
-              f'android:strokeWidth="{w}" android:strokeLineCap="round" android:strokeLineJoin="round" '
-              f'android:pathData="{path(p)}"/>' for c,w,p in layers)+'</vector>\n',encoding='utf-8')
-# Review sheet is an artifact, not an application screen capture.
-sheet=Image.new('RGB',(900,580),CREAM)
-sheet.paste(logo_png(logo_layers(),520,160),(55,65),logo_png(logo_layers(),520,160))
-vertical=logo_png(logo_layers(True),320,300);sheet.paste(vertical,(535,245),vertical)
-small=render(192,rounded=True);sheet.paste(small,(110,295),small)
-sheet.save(ROOT/'elume-identidade.png')
-print('Horizontal/vertical vector wordmarks, native splash wordmark and identity preview generated.')
+def d(commands):return ' '.join(c[0]+' '.join(str(n) for n in c[1:]) for c in commands)
+def points(commands):
+ pts=[];current=(0,0)
+ for c in commands:
+  if c[0] in ('M','L'): current=c[1:];pts.append(current)
+  elif c[0]=='C':
+   a=current;b=c[1:3];cc=c[3:5];end=c[5:7]
+   for i in range(1,65):
+    t=i/64;u=1-t
+    pts.append(tuple(u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*cc[k]+t**3*end[k] for k in (0,1)))
+   current=end
+ return pts
+def mark(size=1024,dark=False):
+ im=Image.new('RGBA',(size,size))
+ for fill,commands in PATHS:
+  pts=[(round(x*size/512),round(y*size/512)) for x,y in points(commands)]
+  mask=Image.new('L',im.size);ImageDraw.Draw(mask).polygon(pts,fill=255)
+  im.paste((CREAM if dark and fill==INK else fill) or (0,0,0,0),(0,0,size,size),mask)
+ return im
+def svg(content,w,h):return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Beelieve">{content}</svg>'
+# Counter uses an SVG mask, so the logo works on every background.
+cut=d(PATHS[3][1]);symbol='<defs><mask id="bee-counter"><rect width="512" height="512" fill="white"/><path d="'+cut+'" fill="black"/></mask></defs><g mask="url(#bee-counter)">'+''.join(f'<path fill="{fill}" d="{d(commands)}"/>' for fill,commands in PATHS if fill)+'</g>'
+(ROOT/'elume-icon.svg').write_text(svg(symbol,512,512),encoding='utf-8')
+for name,w,h,transform,text in [
+ ('horizontal',1024,220,'translate(-4 -9) scale(.46)','<text x="230" y="150" fill="#292D29" font-family="Segoe UI,Arial,sans-serif" font-size="144" font-weight="700" letter-spacing="-6">beelieve</text>'),
+ ('vertical',840,500,'translate(215 -20) scale(.8)','<text x="420" y="445" text-anchor="middle" fill="#292D29" font-family="Segoe UI,Arial,sans-serif" font-size="140" font-weight="700" letter-spacing="-6">beelieve</text>')]:
+ (ROOT/f'elume-logo-{name}.svg').write_text(svg(f'<g transform="{transform}">{symbol}</g>'+text,w,h),encoding='utf-8')
+im=mark(2048)
+im.resize((512,512),Image.Resampling.LANCZOS).save(ROOT/'elume-icon.png')
+font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',144)
+h=Image.new('RGBA',(1024,220));h.alpha_composite(im.resize((236,236),Image.Resampling.LANCZOS),(-4,-9));ImageDraw.Draw(h).text((230,-1),'beelieve',font=font,fill=INK);h.save(ROOT/'elume-logo-horizontal.png')
+v=Image.new('RGBA',(840,500));v.alpha_composite(im.resize((410,410),Image.Resampling.LANCZOS),(215,-20));draw=ImageDraw.Draw(v);font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',140);draw.text((420,320),'beelieve',font=font,fill=INK,anchor='mt');v.save(ROOT/'elume-logo-vertical.png');v.save(ROOT/'android-src/beelieve_wordmark.png')
+# Even-odd hole is native, so monochrome launcher icons retain the counter.
+native=''.join(f'<path android:fillColor="{fill}" android:fillType="evenOdd" android:pathData="{d(commands)+(chr(32)+cut if fill==INK else chr(32))}"/>' for fill,commands in PATHS if fill)
+vector='<?xml version="1.0" encoding="utf-8"?><vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512"><group android:scaleX="0.78" android:scaleY="0.78" android:translateX="56.32" android:translateY="56.32">'+native+'</group></vector>'
+(ROOT/'android-src/beelieve_mark.xml').write_text(vector,encoding='utf-8')
+sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+for density,size in sizes.items():
+ folder=ROOT/f'android-src/brand/mipmap-{density}';folder.mkdir(parents=True,exist_ok=True)
+ for suffix in ('','_round','_foreground'):
+  n=size*9//4 if suffix=='_foreground' else size
+  base=Image.new('RGBA',(n,n),CREAM if suffix!='_foreground' else (0,0,0,0))
+  symbolsize=round(n*.78) if suffix=='_foreground' else n
+  base.alpha_composite(im.resize((symbolsize,symbolsize),Image.Resampling.LANCZOS),((n-symbolsize)//2,(n-symbolsize)//2));base.save(folder/f'ic_launcher{suffix}.png')
+print('Monograma Beelieve: SVG, PNG, splash e ícones Android gerados.')
+for name in ('icon','logo-horizontal','logo-vertical'):
+ source=ROOT/f'elume-{name}.svg'
+ (ROOT/f'elume-{name}-dark.svg').write_text(source.read_text(encoding='utf-8').replace(INK,CREAM),encoding='utf-8')
+night=ROOT/'android-src/brand/drawable-night';night.mkdir(parents=True,exist_ok=True)
+v=Image.new('RGBA',(840,500));v.alpha_composite(mark(2048,True).resize((410,410),Image.Resampling.LANCZOS),(215,-20));ImageDraw.Draw(v).text((420,320),'beelieve',font=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',140),fill=CREAM,anchor='mt');v.save(night/'beelieve_wordmark.png')
+(night/'elume_mark.xml').write_text(vector.replace(INK,CREAM),encoding='utf-8')
+values=ROOT/'android-src/brand/values-night';values.mkdir(parents=True,exist_ok=True)
+(values/'ic_launcher_background.xml').write_text('<resources><color name="ic_launcher_background">#171c18</color></resources>',encoding='utf-8')

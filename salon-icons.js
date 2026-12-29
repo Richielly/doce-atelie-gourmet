@@ -19,9 +19,12 @@
  function svg(name){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shapes[name]||shapes.check)+'"/></svg>';}
  function decorate(root){
   for(const button of root?.querySelectorAll?.('button')||[]){
+   if(button.classList.contains('bee-action-tile')||button.classList.contains('beelieve-identity-action'))continue;
+   // The sheet already supplies its SVG and accessible close name.
+   if(button.classList.contains('bf-close')||button.hasAttribute('data-clinic-control'))continue;
    const action=button.dataset.action;
    // Choosing a time is a value selection, not a generic action: keep its value.
-   if(['slot','choose-suggestion','calendar-day'].includes(action)||button.classList.contains('slot'))continue;
+   if(['slot','choose-suggestion','calendar-day','booking-calendar-day','schedule-calendar-day','customer-calendar-day','calendar-month','schedule-calendar-month','booking-calendar-month','customer-calendar-month'].includes(action)||button.classList.contains('slot'))continue;
    const label=button.getAttribute('aria-label')||button.textContent.trim();if(!label)continue;
    button.setAttribute('aria-label',label);button.title=label;
    if(button.classList.contains('salon-icon-action'))continue;

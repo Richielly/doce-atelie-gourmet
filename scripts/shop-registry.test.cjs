@@ -44,3 +44,17 @@ test('identidade das lojas permanece separada e fotos grandes não esgotam local
  assert.ok(local.getItem('doce-saved-shops-v1').length<10000);
  registry.remove(b);assert.equal(registry.list().length,1);assert.equal(registry.list()[0].id,a.id);
 });
+test('vitrine agrupa endereços comprovados sem mesclar instalações ou carrinhos',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const local=storage(),alias={...a,api:'https://alternativo.example'},other={...a,api:'https://outro.example'};
+ const window={localStorage:local,ElumeServerRouting:{canonicalApi:api=>api===alias.api?a.api:api}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../shop-registry.js'),'utf8'),{window,URL});
+ const registry=window.DoceStores.registry;
+ registry.save(a);registry.cart(a,{first:1});
+ registry.save(alias);registry.cart(alias,{second:2});
+ registry.update(other);
+ assert.deepEqual(Array.from(registry.showcase(),store=>store.api),[alias.api,other.api]);
+ assert.equal(registry.list().length,3);
+ assert.equal(registry.cart(a).first,1);
+ assert.equal(registry.cart(alias).second,2);
+});

@@ -2,7 +2,8 @@ param([Parameter(Mandatory=$true)][string]$Directory,[string]$BundleTool='..\.to
 $ErrorActionPreference='Stop'
 $directoryPath=(Resolve-Path -LiteralPath $Directory).Path
 $release=Get-Content (Join-Path $directoryPath 'release.json') -Raw | ConvertFrom-Json
-$bundle=Join-Path $directoryPath "elume-shop-$($release.version).aab"
+$bundle=Join-Path $directoryPath "beelieve-$($release.version).aab"
+if(-not(Test-Path -LiteralPath $bundle)){$bundle=Join-Path $directoryPath "elume-shop-$($release.version).aab"}
 $verification=& "$env:JAVA_HOME\bin\jarsigner.exe" '-J-Duser.language=en' -verify -verbose -certs $bundle 2>&1
 $verifyExit=$LASTEXITCODE
 $verification | Set-Content (Join-Path $directoryPath 'assinatura.txt') -Encoding UTF8

@@ -1,6 +1,6 @@
 /* Elume charts: dependency-free charts shared by the shop panels and the server Master.
    Every function returns an HTML string; callers escape nothing extra. Colours follow a
-   validated colour-blind-safe order (blue, orange, aqua, yellow) and never carry meaning
+   Beelieve palette (dark honey, sage, graphite, gold) and never carry meaning
    alone: values and labels are always written next to the marks. */
 (function(global){
  'use strict';
@@ -8,8 +8,8 @@
  const plain=v=>new Intl.NumberFormat('pt-BR').format(v);
  const slot=i=>'var(--ec-'+(i%4+1)+')';
  const finite=v=>typeof v==='number'&&Number.isFinite(v);
- const CSS=`.ec{--ec-1:#2a78d6;--ec-2:#eb6834;--ec-3:#1baf7a;--ec-4:#eda100;--ec-ink:#1d1b22;--ec-muted:#6d6878;--ec-grid:#e9e4ee;--ec-track:#efebf3;--ec-surface:#fff;--ec-good:#0b7a32;--ec-bad:#b3261e;color:var(--ec-ink);font-family:inherit}
-.ec-dark,.ec-dark .ec{--ec-1:#3987e5;--ec-2:#d95926;--ec-3:#199e70;--ec-4:#c98500;--ec-ink:#fff;--ec-muted:#b7bcd8;--ec-grid:#3b4163;--ec-track:#353b5b;--ec-surface:#262b45;--ec-good:#5fd38d;--ec-bad:#ff8a80}
+ const CSS=`.ec{--ec-1:#805b10;--ec-2:#526b55;--ec-3:#59625a;--ec-4:#c18a17;--ec-ink:#292d29;--ec-muted:#666b60;--ec-grid:#e9dfc8;--ec-track:#f2ead9;--ec-surface:#fff;--ec-good:#0b7a32;--ec-bad:#b3261e;color:var(--ec-ink);font-family:inherit}
+.ec-dark,.ec-dark .ec{--ec-1:#e9b541;--ec-2:#a6c0a2;--ec-3:#c6cec3;--ec-4:#c99c52;--ec-ink:#fff;--ec-muted:#c6cec3;--ec-grid:#485047;--ec-track:#3c443a;--ec-surface:#20271f;--ec-good:#5fd38d;--ec-bad:#ff8a80}
 .ec-chart{position:relative;min-width:0}
 .ec-axis{display:flex;justify-content:space-between;gap:8px;color:var(--ec-muted);font-size:11px;margin-top:6px}
 .ec-axis span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -47,7 +47,7 @@
 .ec-delta.up{color:var(--ec-good)}.ec-delta.down{color:var(--ec-bad)}.ec-delta.flat{color:var(--ec-muted)}
 .ec-tile small{color:var(--ec-muted);font-size:12px;line-height:1.45}
 .ec-empty{color:var(--ec-muted);font-size:13px;padding:18px 0;text-align:center}
-.ec-tip{position:fixed;z-index:9999;pointer-events:none;max-width:240px;padding:8px 10px;border-radius:8px;background:#15131b;color:#fff;font:12px/1.45 system-ui,sans-serif;box-shadow:0 6px 20px #0004;white-space:pre-line}
+.ec-tip{position:fixed;z-index:9999;pointer-events:none;max-width:240px;padding:8px 10px;border-radius:8px;background:#171c18;color:#fff;font:12px/1.45 system-ui,sans-serif;box-shadow:0 6px 20px #0004;white-space:pre-line}
 @media(max-width:520px){.ec-ring{grid-template-columns:1fr;justify-items:center}.ec-ring .ec-legend{width:100%}.ec-tile-value{font-size:clamp(18px,5.6vw,25px)}}`;
 
  function install(doc){

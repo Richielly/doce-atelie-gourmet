@@ -1,1 +1,1 @@
-window.DOCE_BUILD={"version":"2.6.1","code":3601,"apiContract":"v1"};
+window.DOCE_BUILD={"version":"2.50.0","code":5663,"apiContract":"v1"};

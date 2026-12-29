@@ -23,8 +23,8 @@
   return '<p class="plan-usage'+(count>=max?' plan-usage-full':'')+'" role="status">'+(count>=max?LOCK:'')+'<span>'+esc(text)+(count>=max?' · disponível em planos maiores':'')+'</span></p>';
  }
  function message(key,count){
-  if(limit(key)===0)return 'Isto não faz parte do plano '+plan.plan+'. O que já existe continua e pode ser editado. Para cadastrar, fale com o Elume Shop sobre um plano que inclua.';
-  return 'Você já usa '+count+' de '+limit(key)+' '+noun(key,limit(key))+' no plano '+plan.plan+'. O que já existe continua e pode ser editado. Para cadastrar mais, fale com o Elume Shop sobre um plano maior.';
+  if(limit(key)===0)return 'Isto não faz parte do plano '+plan.plan+'. O que já existe continua e pode ser editado. Para cadastrar, fale com o Beelieve sobre um plano que inclua.';
+  return 'Você já usa '+count+' de '+limit(key)+' '+noun(key,limit(key))+' no plano '+plan.plan+'. O que já existe continua e pode ser editado. Para cadastrar mais, fale com o Beelieve sobre um plano maior.';
  }
  function dialog(title,text){
   const d=document.createElement('dialog');d.className='plan-dialog';

@@ -21,7 +21,7 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Falha na compilação/validação Android.'}
 }finally{Pop-Location}
 New-Item -ItemType Directory -Path $destination | Out-Null
-$bundle=Join-Path $destination "elume-shop-$($release.version).aab"
+$bundle=Join-Path $destination "beelieve-$($release.version).aab"
 Copy-Item android/app/build/outputs/bundle/release/app-release.aab $bundle
 Copy-Item release.json $destination
 $env:ELUME_UPLOAD_PASSWORD=[IO.File]::ReadAllText((Resolve-Path $PasswordFile)).Trim()

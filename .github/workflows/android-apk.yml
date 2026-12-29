@@ -23,6 +23,7 @@ on:
       - 'scripts/**'
       - 'capacitor.config.json'
       - 'android-build.json'
+      - 'server-bootstrap-source.json'
       - 'android-src/**'
       - '.github/workflows/android-apk.yml'
 
